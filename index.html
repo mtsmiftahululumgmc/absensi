@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1d6bf3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Smart Presensi Digital</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #eaf2fb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #appFrame {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      border: 0;
+      display: block;
+      background: #f4f8ff;
+    }
+
+    /* Layar Skeleton Loading Awal (Azure Ice-Blue) */
+    #bootSkeleton {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: linear-gradient(160deg, #eaf2fb 0%, #dceaff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #bootSkeleton.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .skel-shell {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #dbeafe;
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 20px 50px -15px rgba(29, 107, 243, 0.22);
+    }
+    .skel-header {
+      height: 76px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #1552c8, #1d6bf3);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .skel-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+    .skel-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .shimmer-light {
+      background: linear-gradient(90deg, rgba(255,255,255,0.14) 25%, rgba(255,255,255,0.34) 50%, rgba(255,255,255,0.14) 75%);
+      background-size: 200% 100%;
+      animation: skelMove 1.3s ease-in-out infinite;
+      border-radius: 8px;
+    }
+    .shimmer-card {
+      background: linear-gradient(90deg, #e2ecfb 25%, #f4f8ff 50%, #e2ecfb 75%);
+      background-size: 200% 100%;
+      animation: skelMove 1.3s ease-in-out infinite;
+      border-radius: 14px;
+    }
+    @keyframes skelMove {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .skel-box { height: 64px; }
+    .skel-wide { height: 92px; }
+    .skel-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1552c8;
+    }
+
+    /* Layar Panduan Jika URL Apps Script Belum Diisi */
+    #setupNotice {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(145deg, #eaf2fb 0%, #c9e0ff 100%);
+    }
+    #setupNotice.is-visible { display: flex; }
+    .setup-card {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 26px;
+      border: 1px solid #bfdbfe;
+      padding: 24px;
+      box-shadow: 0 24px 55px -16px rgba(15, 35, 66, 0.25);
+      color: #1e293b;
+    }
+    .setup-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #e8f1ff;
+      color: #1552c8;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .setup-card h1 { font-size: 19px; font-weight: 900; margin-bottom: 8px; color: #0f2342; }
+    .setup-card p { font-size: 13px; line-height: 1.55; color: #475569; margin-bottom: 12px; }
+    .setup-card code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #1552c8;
+      font-weight: 700;
+    }
+    .setup-input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .setup-input:focus { border-color: #1d6bf3; }
+    .setup-btn {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1552c8, #1d6bf3);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .setup-err {
+      display: none;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. SKELETON LOADING SAAT MEMUAT WEB APP -->
+  <div id="bootSkeleton" aria-hidden="true">
+    <div class="skel-shell">
+      <div class="skel-header">
+        <div class="skel-circle shimmer-light"></div>
+        <div class="skel-lines">
+          <div class="shimmer-light" style="height:14px; width:72%;"></div>
+          <div class="shimmer-light" style="height:10px; width:48%;"></div>
+        </div>
+      </div>
+      <div class="skel-grid">
+        <div class="skel-box shimmer-card"></div>
+        <div class="skel-box shimmer-card"></div>
+      </div>
+      <div class="skel-wide shimmer-card"></div>
+      <p class="skel-note">Memuat Smart Presensi Sekolah...</p>
+    </div>
+  </div>
+
+  <!-- 2. PANDUAN JIKA gasExecUrl BELUM DIISI DI index.html -->
+  <div id="setupNotice">
+    <div class="setup-card">
+      <span class="setup-badge">Konfigurasi GitHub Pages</span>
+      <h1>URL Google Apps Script Belum Diatur</h1>
+      <p>
+        Buka file <code>index.html</code> lalu ganti nilai <code>gasExecUrl</code> dengan link Deployment Web App Google Apps Script Anda (berakhiran <code>/exec</code>), kemudian upload ulang ke GitHub.
+      </p>
+      <p>Untuk mencoba pratinjau langsung di browser sekarang, tempel URL <code>/exec</code> Anda di bawah:</p>
+      <input id="manualGasInput" class="setup-input" type="url" placeholder="https://script.google.com/macros/s/AKfycbxedS16XrkZ1nPLMBR_gFSCtGuKr_NIXV7rJ_6bpd998fXIrTPS__ckiTAar9D3kimU/exec">
+      <div id="manualGasErr" class="setup-err">URL harus diawali https://script.google.com/macros/s/ dan diakhiri /exec</div>
+      <button type="button" class="setup-btn" onclick="terapkanUrlSementara()">Buka Aplikasi Sekarang</button>
+    </div>
+  </div>
+
+  <!-- 3. IFRAME PENUH LAYAR -->
+  <iframe
+    id="appFrame"
+    title="Smart Presensi Digital"
+    allow="camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *; fullscreen *"
+    allowfullscreen
+  ></iframe>
+
+  <script>
+    // =========================================================================
+    // PENGATURAN UTAMA (WAJIB DIISI SEBELUM UPLOAD KE GITHUB)
+    // =========================================================================
+    const KONFIG_APP = {
+      // 1. Ganti URL di bawah ini dengan URL Web App Google Apps Script Anda (/exec):
+      gasExecUrl: "https://script.google.com/macros/s/AKfycbxedS16XrkZ1nPLMBR_gFSCtGuKr_NIXV7rJ_6bpd998fXIrTPS__ckiTAar9D3kimU/exec",
+
+      // 2. Pilih halaman bawaan jika domain dibuka tanpa ?page=...
+      //    Pilihan: "admin" (Dashboard Admin), "portal" (Portal Guru),
+      //             "ortu" (Portal Wali Murid), "absen" (Mesin RFID), "manual", "foto"
+      halamanUtama: "admin",
+
+      // 3. Judul dasar tab browser
+      judulTab: "Smart Presensi Sekolah"
+    };
+    // =========================================================================
+
+    const PAGE_TITLES = {
+      admin: "Dashboard Admin - " + KONFIG_APP.judulTab,
+      portal: "Portal Guru - " + KONFIG_APP.judulTab,
+      hub: "Portal Guru - " + KONFIG_APP.judulTab,
+      ortu: "Portal Wali Murid - " + KONFIG_APP.judulTab,
+      absen: "Mesin Tap RFID - " + KONFIG_APP.judulTab,
+      manual: "Absen Manual Guru - " + KONFIG_APP.judulTab,
+      foto: "Foto & Data Siswa - " + KONFIG_APP.judulTab
+    };
+
+    const ALLOWED_PAGES = ["admin", "portal", "hub", "ortu", "absen", "manual", "foto"];
+    const STORAGE_KEY_TMP = "sp_github_gas_url_preview";
+
+    function isValidGasUrl(url) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/i.test(String(url || "").trim());
+    }
+
+    function hideSkeletonSoon() {
+      const skel = document.getElementById("bootSkeleton");
+      if (skel) skel.classList.add("is-hidden");
+    }
+
+    function buildTargetGasUrl(baseGasUrl) {
+      const qs = new URLSearchParams(window.location.search);
+      const reqPage = (qs.get("page") || KONFIG_APP.halamanUtama || "admin").trim().toLowerCase();
+      const page = ALLOWED_PAGES.includes(reqPage) ? reqPage : "admin";
+
+      document.title = PAGE_TITLES[page] || KONFIG_APP.judulTab;
+
+      const cleanBase = baseGasUrl.split("?")[0].split("#")[0];
+      const queryPart = page === "admin" ? "" : ("?page=" + encodeURIComponent(page));
+      const hashPart = window.location.hash || "";
+      return cleanBase + queryPart + hashPart;
+    }
+
+    function mountAppFrame(gasUrl) {
+      const frame = document.getElementById("appFrame");
+      const notice = document.getElementById("setupNotice");
+      if (notice) notice.classList.remove("is-visible");
+
+      frame.onload = () => hideSkeletonSoon();
+      setTimeout(hideSkeletonSoon, 5500);
+      frame.src = buildTargetGasUrl(gasUrl);
+    }
+
+    function terapkanUrlSementara() {
+      const inp = document.getElementById("manualGasInput");
+      const err = document.getElementById("manualGasErr");
+      const val = (inp ? inp.value : "").trim();
+      if (!isValidGasUrl(val)) {
+        if (err) err.style.display = "block";
+        return;
+      }
+      if (err) err.style.display = "none";
+      try { localStorage.setItem(STORAGE_KEY_TMP, val); } catch (e) {}
+      mountAppFrame(val);
+    }
+
+    (function initGitHubHost() {
+      const configured = String(KONFIG_APP.gasExecUrl || "").trim();
+      let savedPreview = "";
+      try { savedPreview = localStorage.getItem(STORAGE_KEY_TMP) || ""; } catch (e) {}
+
+      const activeUrl = isValidGasUrl(configured)
+        ? configured
+        : (isValidGasUrl(savedPreview) ? savedPreview : "");
+
+      if (activeUrl) {
+        mountAppFrame(activeUrl);
+      } else {
+        hideSkeletonSoon();
+        const notice = document.getElementById("setupNotice");
+        if (notice) notice.classList.add("is-visible");
+      }
+    })();
+  </script>
+</body>
+</html>
